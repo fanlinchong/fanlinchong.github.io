@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'zh-CN' }}">
+<head>
+  {% include head.html %}
+</head>
+<body class="layout-{{ page.layout | default: 'default' }}">
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  {% include header.html %}
+  <main id="main-content" class="site-main">
+    {{ content }}
+  </main>
+  {% include footer.html %}
+  <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
+  {% if page.mermaid %}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'neutral' });
+    const nodes = [];
+    document.querySelectorAll('div.language-mermaid, pre > code.language-mermaid').forEach((el) => {
+      const code = el.matches('code') ? el.textContent : (el.querySelector('code') || el).textContent;
+      const box = document.createElement('div');
+      box.className = 'mermaid';
+      box.textContent = code.trim();
+      const target = el.matches('code') ? el.parentElement : el;
+      target.replaceWith(box);
+      nodes.push(box);
+    });
+    if (nodes.length) {
+      await mermaid.run({ nodes });
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

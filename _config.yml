@@ -1,6 +1,29 @@
-theme: minima
-nav:
-  - name: Home
-    link: /
-  - name: About
-    link: /about.html
+title: "fanlinchong"
+description: "记录后端架构、网络协议、工具实践与日常学习笔记。"
+url: "https://blog.fanlinchong.com"
+baseurl: ""
+lang: "zh-CN"
+
+author:
+  name: "fanlinchong"
+  github: "fanlinchong"
+
+permalink: /posts/:slug/
+
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  hard_wrap: false
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - node_modules

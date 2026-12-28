@@ -1,0 +1,25 @@
+<figure class="diagram">
+<svg viewBox="0 0 860 416" role="img" aria-label="三种常用并发模式示意图">
+<text class="b" x="20" y="20">扇出 / 扇入：每个任务一个 goroutine</text>
+<rect class="box" x="20" y="52" width="110" height="36" rx="9"/><text class="t mid" x="75" y="70">任务列表</text>
+<g fill="var(--g-bg)" stroke="var(--g)"><circle cx="360" cy="46" r="16"/><circle cx="360" cy="70" r="16"/><circle cx="360" cy="94" r="16"/></g>
+<path class="ln" d="M130,70 L344,46 M130,70 L344,70 M130,70 L344,94"/>
+<path class="ar" d="M376,46 L612,70 M376,70 L612,70 M376,94 L612,70"/>
+<rect class="box" x="620" y="52" width="160" height="36" rx="9"/><text class="t mid" x="700" y="70">结果 channel（有缓冲）</text>
+<text class="b" x="20" y="148">流水线：每个阶段一个 goroutine，用 channel 串起来</text>
+<rect class="box" x="20" y="166" width="150" height="40" rx="9"/><text class="t mid" x="95" y="186">gen：生成数据</text>
+<rect class="box" x="270" y="166" width="150" height="40" rx="9"/><text class="t mid" x="345" y="186">sq：加工数据</text>
+<rect class="box" x="520" y="166" width="150" height="40" rx="9"/><text class="t mid" x="595" y="186">汇总：收集结果</text>
+<path class="ar" d="M170,186 L266,186"/><text class="s mid" x="218" y="176">channel</text>
+<path class="ar" d="M420,186 L516,186"/><text class="s mid" x="468" y="176">channel</text>
+<text class="s" x="20" y="226">上一阶段的输出 channel 就是下一阶段的输入 channel，每个阶段只关心自己的那一步。</text>
+<text class="b" x="20" y="282">固定 worker 池：worker 数量固定，多余的任务排队</text>
+<rect class="box" x="20" y="298" width="150" height="36" rx="9"/><text class="t mid" x="95" y="316">jobs channel</text>
+<g class="box"><rect x="300" y="298" width="120" height="30" rx="8"/><rect x="300" y="336" width="120" height="30" rx="8"/><rect x="300" y="374" width="120" height="30" rx="8"/></g>
+<g class="t mid"><text x="360" y="313">worker</text><text x="360" y="351">worker</text><text x="360" y="389">worker</text></g>
+<path class="ar" d="M170,316 L296,313 M170,316 L296,351 M170,316 L296,389"/>
+<path class="ar" d="M420,313 L666,334 M420,351 L666,334 M420,389 L666,334"/>
+<rect class="box" x="670" y="316" width="170" height="36" rx="9"/><text class="t mid" x="755" y="334">results channel</text>
+</svg>
+<figcaption>三种结构的共同点：goroutine 负责执行计算，channel 负责把数据与结束信号从上游送到下游。</figcaption>
+</figure>

@@ -1,4 +1,15 @@
-# 从根到未来：理解 DNS 协议及其演进
+---
+layout: post
+title: "从根到未来：理解 DNS 协议及其演进"
+date: 2025-07-14
+category: 网络
+tags:
+  - DNS
+  - 网络协议
+summary: "从早期 hosts.txt 到分层域名空间、报文结构与指针压缩，再延伸到 EDNS0、DNSSEC 与 DoH/DoQ 等现代演进。"
+toc: true
+mermaid: true
+---
 
 DNS（Domain Name System）是互联网的“电话簿”，将用户输入的域名解析为 IP 地址。它是一套在分布式架构中高效运行数十年的系统，但在新时代下也面临着新的挑战与变革。本文将从 DNS 的起源出发，逐步讲解其协议细节、特性演进、安全扩展与未来发展方向，帮助读者系统性理解这一互联网基石。
 

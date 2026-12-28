@@ -1,0 +1,72 @@
+---
+layout: default
+---
+{% assign post_cat = page.categories | first %}
+<svg class="svg-defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-muted)"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="shell post-shell{% if page.toc %} has-toc{% endif %}">
+  <article class="post-article">
+    <header class="post-header">
+      <div class="post-meta">
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        {% if post_cat %}
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span class="post-cat">{{ post_cat }}</span>
+        {% endif %}
+      </div>
+      <h1 class="post-title">{{ page.title }}</h1>
+      {% if page.summary %}
+        <p class="post-summary">{{ page.summary }}</p>
+      {% endif %}
+    </header>
+
+    {% if page.toc %}
+    <details class="toc-mobile" id="toc-mobile">
+      <summary>目录</summary>
+      <nav class="toc-mobile-list" aria-label="文章目录"></nav>
+    </details>
+    {% endif %}
+
+    <div class="prose" id="post-content">
+      {{ content }}
+    </div>
+
+    {% if page.tags and page.tags.size > 0 %}
+    <div class="post-tags" aria-label="标签">
+      {% for tag in page.tags %}
+        <span class="tag-item">#{{ tag }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <nav class="post-pager" aria-label="上下篇导航">
+      <div class="pager-slot pager-prev">
+        {% if page.previous.url %}
+          <span class="pager-label">上一篇</span>
+          <a href="{{ page.previous.url | relative_url }}">{{ page.previous.title }}</a>
+        {% endif %}
+      </div>
+      <div class="pager-slot pager-next">
+        {% if page.next.url %}
+          <span class="pager-label">下一篇</span>
+          <a href="{{ page.next.url | relative_url }}">{{ page.next.title }}</a>
+        {% endif %}
+      </div>
+    </nav>
+  </article>
+
+  {% if page.toc %}
+  <aside class="toc-aside" aria-label="文章目录">
+    <div class="toc-sticky">
+      <p class="toc-heading">目录</p>
+      <nav class="toc-rail" id="toc-rail"></nav>
+    </div>
+  </aside>
+  {% endif %}
+</div>

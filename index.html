@@ -1,0 +1,42 @@
+---
+layout: default
+---
+<div class="shell home-shell">
+  <section class="home-intro">
+    <h1 class="home-title">工程笔记与技术沉淀</h1>
+    <p class="home-desc">{{ site.description }}</p>
+  </section>
+
+  {% if site.categories.size > 1 %}
+  <div class="cat-bar" role="toolbar" aria-label="按分类筛选">
+    <button type="button" class="cat-pill is-active" data-cat="all">
+      全部 <span class="cat-count">{{ site.posts.size }}</span>
+    </button>
+    {% for cat in site.categories %}
+      <button type="button" class="cat-pill" data-cat="{{ cat[0] }}">
+        {{ cat[0] }} <span class="cat-count">{{ cat[1].size }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <section class="post-ledger" aria-label="文章列表">
+    <ul class="ledger-list" id="ledger-list">
+      {% for post in site.posts %}
+        {% assign post_cat = post.categories | first | default: '随笔' %}
+        <li class="ledger-item" data-cat="{{ post_cat }}">
+          <a class="ledger-link" href="{{ post.url | relative_url }}">
+            <time class="ledger-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+            <div class="ledger-body">
+              <h2 class="ledger-title">{{ post.title }}</h2>
+              {% if post.summary %}
+                <p class="ledger-summary">{{ post.summary }}</p>
+              {% endif %}
+            </div>
+            <span class="ledger-cat">{{ post_cat }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,24 @@
+---
+layout: page
+title: "归档"
+summary: "按发布年份整理的全部文章。"
+permalink: /archive.html
+---
+{% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+<div class="archive-list">
+  {% for year_group in posts_by_year %}
+  <section class="archive-year">
+    <h2 class="archive-year-heading">{{ year_group.name }} <span class="archive-year-count">{{ year_group.items.size }}</span></h2>
+    <ul class="archive-rows">
+      {% for post in year_group.items %}
+        {% assign post_cat = post.categories | first | default: '随笔' %}
+        <li class="archive-row">
+          <time class="archive-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m-%d" }}</time>
+          <a class="archive-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <span class="archive-cat">{{ post_cat }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
