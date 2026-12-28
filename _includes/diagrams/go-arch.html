@@ -1,32 +1,32 @@
 <figure class="diagram">
 <svg viewBox="0 0 860 464" role="img" aria-label="Go 并发的分层架构图">
 <rect class="box" x="8" y="6" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="34" fill="var(--g)">业务代码</text><text class="s" x="28" y="54">开发者编写</text>
+<text class="b" x="28" y="32" fill="var(--g)">业务代码</text><text class="s" x="28" y="52">开发者编写</text>
 <g fill="var(--g-bg)">
 <rect x="186" y="22" width="124" height="30" rx="7"/><rect x="320" y="22" width="174" height="30" rx="7"/>
 <rect x="504" y="22" width="124" height="30" rx="7"/><rect x="638" y="22" width="182" height="30" rx="7"/></g>
-<g class="t mid"><text x="248" y="37">go f() 启动任务</text><text x="407" y="37">ch &lt;- v / v := &lt;-ch</text>
-<text x="566" y="37">select 多路等待</text><text x="729" y="37">mu.Lock() 保护共享数据</text></g>
+<g class="t mid"><text x="248" y="37" text-anchor="middle" dominant-baseline="central">go f() 启动任务</text><text x="407" y="37" text-anchor="middle" dominant-baseline="central">ch &lt;- v / v := &lt;-ch</text>
+<text x="566" y="37" text-anchor="middle" dominant-baseline="central">select 多路等待</text><text x="729" y="37" text-anchor="middle" dominant-baseline="central">mu.Lock() 保护共享数据</text></g>
 <rect class="box" x="8" y="84" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="112" fill="var(--ctx)">取消与生命周期</text><text class="s" x="28" y="132">context 包</text>
+<text class="b" x="28" y="110" fill="var(--ctx)">取消与生命周期</text><text class="s" x="28" y="130">context 包</text>
 <g fill="var(--ctx-bg)"><rect x="186" y="100" width="265" height="30" rx="7"/><rect x="461" y="100" width="151" height="30" rx="7"/><rect x="622" y="100" width="197" height="30" rx="7"/></g>
-<g class="t mid"><text x="318.5" y="115">context.WithCancel / WithTimeout</text><text x="536.5" y="115">context.AfterFunc</text><text x="720.5" y="115">os/signal.NotifyContext</text></g>
+<g class="t mid"><text x="318.5" y="115" text-anchor="middle" dominant-baseline="central">context.WithCancel / WithTimeout</text><text x="536.5" y="115" text-anchor="middle" dominant-baseline="central">context.AfterFunc</text><text x="720.5" y="115" text-anchor="middle" dominant-baseline="central">os/signal.NotifyContext</text></g>
 <rect class="box" x="8" y="162" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="190" fill="var(--sy)">同步与协调</text><text class="s" x="28" y="210">sync 包</text>
+<text class="b" x="28" y="188" fill="var(--sy)">同步与协调</text><text class="s" x="28" y="208">sync 包</text>
 <g fill="var(--sy-bg)"><rect x="186" y="178" width="182" height="30" rx="7"/><rect x="378" y="178" width="124" height="30" rx="7"/><rect x="512" y="178" width="94" height="30" rx="7"/><rect x="616" y="178" width="86" height="30" rx="7"/><rect x="712" y="178" width="108" height="30" rx="7"/></g>
-<g class="t mid"><text x="277" y="193">sync.Mutex / RWMutex</text><text x="440" y="193">sync.WaitGroup</text><text x="559" y="193">sync.Once</text><text x="659" y="193">sync.Cond</text><text x="766" y="193">sync/atomic</text></g>
+<g class="t mid"><text x="277" y="193" text-anchor="middle" dominant-baseline="central">sync.Mutex / RWMutex</text><text x="440" y="193" text-anchor="middle" dominant-baseline="central">sync.WaitGroup</text><text x="559" y="193" text-anchor="middle" dominant-baseline="central">sync.Once</text><text x="659" y="193" text-anchor="middle" dominant-baseline="central">sync.Cond</text><text x="766" y="193" text-anchor="middle" dominant-baseline="central">sync/atomic</text></g>
 <rect class="box" x="8" y="240" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="268" fill="var(--ch)">通信</text><text class="s" x="28" y="288">语言内置特性</text>
+<text class="b" x="28" y="266" fill="var(--ch)">通信</text><text class="s" x="28" y="286">语言内置特性</text>
 <g fill="var(--ch-bg)"><rect x="186" y="256" width="210" height="30" rx="7"/><rect x="406" y="256" width="146" height="30" rx="7"/><rect x="562" y="256" width="237" height="30" rx="7"/></g>
-<g class="t mid"><text x="291" y="271">channel（无缓冲 / 有缓冲）</text><text x="479" y="271">close(ch) 广播结束</text><text x="680.5" y="271">select + ctx.Done() 超时 / 取消</text></g>
+<g class="t mid"><text x="291" y="271" text-anchor="middle" dominant-baseline="central">channel（无缓冲 / 有缓冲）</text><text x="479" y="271" text-anchor="middle" dominant-baseline="central">close(ch) 广播结束</text><text x="680.5" y="271" text-anchor="middle" dominant-baseline="central">select + ctx.Done() 超时 / 取消</text></g>
 <rect class="box" x="8" y="318" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="346" fill="var(--os)">Go 运行时</text><text class="s" x="28" y="366">runtime 自动托管</text>
+<text class="b" x="28" y="344" fill="var(--os)">Go 运行时</text><text class="s" x="28" y="364">runtime 自动托管</text>
 <g fill="var(--os-bg)"><rect x="186" y="334" width="132" height="30" rx="7"/><rect x="328" y="334" width="199" height="30" rx="7"/><rect x="537" y="334" width="222" height="30" rx="7"/></g>
-<g class="t mid"><text x="252" y="349">调度器（G-M-P）</text><text x="427.5" y="349">netpoller（网络 IO 事件）</text><text x="648" y="349">定时器 · 信号量 · 抢占</text></g>
+<g class="t mid"><text x="252" y="349" text-anchor="middle" dominant-baseline="central">调度器（G-M-P）</text><text x="427.5" y="349" text-anchor="middle" dominant-baseline="central">netpoller（网络 IO 事件）</text><text x="648" y="349" text-anchor="middle" dominant-baseline="central">定时器 · 信号量 · 抢占</text></g>
 <rect class="box" x="8" y="396" width="844" height="62" rx="10"/>
-<text class="b" x="28" y="424">操作系统</text><text class="s" x="28" y="444">底层执行资源</text>
+<text class="b" x="28" y="422">操作系统</text><text class="s" x="28" y="442">底层执行资源</text>
 <g fill="var(--os-bg)"><rect x="186" y="412" width="106" height="30" rx="7"/><rect x="302" y="412" width="182" height="30" rx="7"/><rect x="494" y="412" width="144" height="30" rx="7"/></g>
-<g class="t mid"><text x="239" y="427">操作系统线程</text><text x="393" y="427">epoll / kqueue / IOCP</text><text x="566" y="427">futex 等系统调用</text></g>
+<g class="t mid"><text x="239" y="427" text-anchor="middle" dominant-baseline="central">操作系统线程</text><text x="393" y="427" text-anchor="middle" dominant-baseline="central">epoll / kqueue / IOCP</text><text x="566" y="427" text-anchor="middle" dominant-baseline="central">futex 等系统调用</text></g>
 </svg>
 <figcaption>从上到下依次是业务层、标准库同步与控制层、语言通信原语、运行时调度层与操作系统内核。</figcaption>
 </figure>

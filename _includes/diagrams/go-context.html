@@ -1,28 +1,28 @@
 <figure class="diagram">
 <svg viewBox="0 0 860 246" role="img" aria-label="context 树形结构示意图">
 <rect class="box" x="16" y="20" width="170" height="38" rx="9"/>
-<text class="t mid" x="101" y="39">context.Background()</text>
-<path class="ar" d="M186,39 L254,39"/>
+<text class="t mid" x="101" y="39" text-anchor="middle" dominant-baseline="central">context.Background()</text>
+<path class="ar" d="M186,39 L252,39"/>
 <rect class="box" x="256" y="20" width="220" height="38" rx="9"/>
-<text class="t mid" x="366" y="39">r.Context()（一个 HTTP 请求）</text>
-<path class="ar" d="M476,39 L544,39"/>
+<text class="t mid" x="366" y="39" text-anchor="middle" dominant-baseline="central">r.Context()（一个 HTTP 请求）</text>
+<path class="ar" d="M476,39 L542,39"/>
 <rect x="546" y="20" width="200" height="38" rx="9" fill="var(--ctx-bg)" stroke="var(--ctx)"/>
-<text class="t mid" x="646" y="39">WithTimeout(ctx, 2s)</text>
+<text class="t mid" x="646" y="39" text-anchor="middle" dominant-baseline="central">WithTimeout(ctx, 2s)</text>
 <path class="ln" d="M646,58 L646,88"/>
-<path class="ln" d="M170,88 L810,88"/>
-<path class="ar" d="M170,88 L170,118"/>
-<path class="ar" d="M440,88 L440,118"/>
-<path class="ar" d="M810,88 L810,118"/>
-<text class="s" x="180" y="80" fill="var(--ctx)">取消或超时会沿箭头传给所有后代</text>
+<path class="ln" d="M170,88 L710,88"/>
+<path class="ar" d="M170,88 L170,116"/>
+<path class="ar" d="M440,88 L440,116"/>
+<path class="ar" d="M710,88 L710,116"/>
+<text class="s" x="180" y="78" fill="var(--ctx)">取消或超时会沿箭头传给所有后代</text>
 <rect class="box" x="70" y="120" width="200" height="38" rx="9"/>
-<text class="t mid" x="170" y="139">调用下游函数（直接传 ctx）</text>
+<text class="t mid" x="170" y="139" text-anchor="middle" dominant-baseline="central">调用下游函数（直接传 ctx）</text>
 <rect class="box" x="340" y="120" width="200" height="38" rx="9"/>
-<text class="t mid" x="440" y="139">WithValue(traceID)</text>
+<text class="t mid" x="440" y="139" text-anchor="middle" dominant-baseline="central">WithValue(traceID)</text>
 <rect class="box" x="610" y="120" width="200" height="38" rx="9"/>
-<text class="t mid" x="710" y="139">WithCancel()（子任务）</text>
-<path class="ar" d="M710,158 L710,194"/>
+<text class="t mid" x="710" y="139" text-anchor="middle" dominant-baseline="central">WithCancel()（子任务）</text>
+<path class="ar" d="M710,158 L710,192"/>
 <rect class="box" x="610" y="196" width="200" height="38" rx="9"/>
-<text class="t mid" x="710" y="215">继续派生 WithTimeout 等</text>
+<text class="t mid" x="710" y="215" text-anchor="middle" dominant-baseline="central">继续派生 WithTimeout 等</text>
 <text class="s" x="16" y="200">Background()：空根节点，永不取消，</text>
 <text class="s" x="16" y="220">main 和后台任务通常从它开始。</text>
 </svg>

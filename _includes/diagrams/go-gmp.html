@@ -3,23 +3,23 @@
 <rect class="box" x="20" y="16" width="270" height="96" rx="10"/>
 <text class="b" x="32" y="38">P0（本地运行队列）</text>
 <g fill="var(--g-bg)" stroke="var(--g)"><circle cx="48" cy="76" r="15"/><circle cx="90" cy="76" r="15"/><circle cx="132" cy="76" r="15"/><circle cx="174" cy="76" r="15"/></g>
-<g fill="var(--g)" class="mid" style="font-size:12px"><text x="48" y="76">G1</text><text x="90" y="76">G2</text><text x="132" y="76">G3</text><text x="174" y="76">G4</text></g>
-<text class="s" x="206" y="80">排队中</text>
+<g fill="var(--g)" class="mid" style="font-size:12px;font-weight:600"><text x="48" y="76" text-anchor="middle" dominant-baseline="central">G1</text><text x="90" y="76" text-anchor="middle" dominant-baseline="central">G2</text><text x="132" y="76" text-anchor="middle" dominant-baseline="central">G3</text><text x="174" y="76" text-anchor="middle" dominant-baseline="central">G4</text></g>
+<text class="s" x="206" y="76" dominant-baseline="central">排队中</text>
 <path class="ar" d="M155,112 L155,140"/>
-<rect class="box" x="20" y="144" width="270" height="46" rx="10"/>
-<text class="t" x="32" y="163">M0（操作系统线程）</text><text class="s" x="32" y="181">正在执行 G5</text>
+<rect class="box" x="20" y="144" width="270" height="48" rx="10"/>
+<text class="t" x="32" y="162" dominant-baseline="central">M0（操作系统线程）</text><text class="s" x="32" y="180" dominant-baseline="central">正在执行 G5</text>
 <rect class="box" x="310" y="16" width="270" height="96" rx="10"/>
 <text class="b" x="322" y="38">P1（本地运行队列）</text>
 <g fill="var(--g-bg)" stroke="var(--g)"><circle cx="338" cy="76" r="15"/><circle cx="380" cy="76" r="15"/></g>
-<g fill="var(--g)" class="mid" style="font-size:12px"><text x="338" y="76">G6</text><text x="380" y="76">G7</text></g>
-<text class="s" x="412" y="80">排队中</text>
-<rect class="box" x="310" y="144" width="270" height="46" rx="10" stroke-dasharray="5 4"/>
-<text class="t" x="322" y="163">M1（操作系统线程）</text><text class="s" x="322" y="181">陷入系统调用，被内核阻塞</text>
-<path class="ar" d="M580,62 L602,62 L602,231 L616,231" style="stroke:var(--ctx)"/>
-<rect class="box" x="620" y="208" width="224" height="46" rx="10" stroke="var(--ctx)"/>
-<text class="t" x="632" y="227">P1 交给空闲的 M2 继续跑队列</text><text class="s" x="632" y="245">线程阻塞，其余 goroutine 不受影响</text>
-<rect x="20" y="300" width="824" height="40" rx="10" fill="var(--os-bg)"/>
-<text class="t mid" x="432" y="320">CPU 核心：同一时刻，真正在运行的 goroutine 数量不会超过 P 的数量</text>
+<g fill="var(--g)" class="mid" style="font-size:12px;font-weight:600"><text x="338" y="76" text-anchor="middle" dominant-baseline="central">G6</text><text x="380" y="76" text-anchor="middle" dominant-baseline="central">G7</text></g>
+<text class="s" x="412" y="76" dominant-baseline="central">排队中</text>
+<rect class="box" x="310" y="144" width="270" height="48" rx="10" stroke-dasharray="5 4"/>
+<text class="t" x="322" y="162" dominant-baseline="central">M1（操作系统线程）</text><text class="s" x="322" y="180" dominant-baseline="central">陷入系统调用，被内核阻塞</text>
+<path class="ar" d="M580,62 L600,62 L600,232 L614,232" style="stroke:var(--ctx)"/>
+<rect class="box" x="618" y="208" width="226" height="48" rx="10" stroke="var(--ctx)"/>
+<text class="t" x="630" y="226" dominant-baseline="central">P1 交给空闲的 M2 继续跑队列</text><text class="s" x="630" y="244" dominant-baseline="central">线程阻塞，其余 goroutine 不受影响</text>
+<rect x="20" y="298" width="824" height="40" rx="10" fill="var(--os-bg)"/>
+<text class="t mid" x="432" y="318" text-anchor="middle" dominant-baseline="central">CPU 核心：同一时刻，真正在运行的 goroutine 数量不会超过 P 的数量</text>
 <rect class="box" x="20" y="356" width="266" height="96" rx="10"/>
 <text class="b" x="34" y="380">网络 IO</text>
 <text class="s" x="34" y="404">发起读写后 G 进入等待，不占线程；</text>
