@@ -137,7 +137,7 @@
     }
   }
 
-  // 6. Click-to-zoom Lightbox for SVG diagrams, Mermaid charts, and images
+  // 6. Click-to-zoom Lightbox (native vector width scaling so SVG stays razor-sharp on iOS/Retina)
   if (postContent) {
     var lb = document.createElement('div');
     lb.className = 'lightbox';
@@ -158,7 +158,7 @@
       '<div class="lightbox-stage" id="lb-stage">' +
         '<div class="lightbox-canvas" id="lb-canvas"></div>' +
       '</div>' +
-      '<div class="lightbox-hint">滚轮或按钮缩放 · 拖拽移动 · 双击切换 180% · 按 Esc 关闭</div>';
+      '<div class="lightbox-hint">按钮或双指缩放 · 滑动查看细节 · 双击切换 200%</div>';
     document.body.appendChild(lb);
 
     var lbTitle = lb.querySelector('#lb-title');
@@ -168,55 +168,103 @@
     var lbClose = lb.querySelector('#lb-close');
 
     var scale = 1;
-    var tx = 0;
-    var ty = 0;
-    var dragging = false;
-    var startX = 0;
-    var startY = 0;
+    var baseWidth = 600;
+    var aspectRatio = 0.5;
+    var activeMedia = null;
     var lastTrigger = null;
-    var activePointers = new Map();
+    var mouseDragging = false;
+    var dragStartX = 0;
+    var dragStartY = 0;
+    var dragScrollLeft = 0;
+    var dragScrollTop = 0;
     var pinchStartDist = 0;
     var pinchStartScale = 1;
 
     function clampScale(s) {
-      return Math.min(3.5, Math.max(0.5, Math.round(s * 100) / 100));
+      return Math.min(4, Math.max(0.5, Math.round(s * 100) / 100));
     }
 
-    function renderTransform() {
-      lbCanvas.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + scale + ')';
+    function applySize(nextScale, preserveCenter) {
+      if (!activeMedia) return;
+      var prevScale = scale;
+      scale = clampScale(nextScale);
+
+      var cx = lbStage.scrollLeft + lbStage.clientWidth / 2;
+      var cy = lbStage.scrollTop + lbStage.clientHeight / 2;
+
+      var w = Math.round(baseWidth * scale);
+      activeMedia.style.width = w + 'px';
+      if (activeMedia.tagName.toLowerCase() === 'svg') {
+        activeMedia.style.height = Math.round(w * aspectRatio) + 'px';
+      } else {
+        activeMedia.style.height = 'auto';
+      }
       lbReset.textContent = Math.round(scale * 100) + '%';
+
+      if (preserveCenter && prevScale > 0) {
+        var ratio = scale / prevScale;
+        lbStage.scrollLeft = Math.max(0, cx * ratio - lbStage.clientWidth / 2);
+        lbStage.scrollTop = Math.max(0, cy * ratio - lbStage.clientHeight / 2);
+      } else if (scale <= 1) {
+        lbStage.scrollLeft = 0;
+        lbStage.scrollTop = 0;
+      }
     }
 
-    function resetView() {
-      scale = 1;
-      tx = 0;
-      ty = 0;
-      renderTransform();
+    function computeFitWidth(natW, natH) {
+      var availW = Math.max(240, lbStage.clientWidth - 72);
+      var availH = Math.max(200, lbStage.clientHeight - 72);
+      var ratio = natH / natW;
+      var maxByH = availH / ratio;
+      return Math.min(availW, maxByH, 1080);
     }
 
     function openLightbox(node, label, triggerEl) {
       lastTrigger = triggerEl || document.activeElement;
       lbCanvas.innerHTML = '';
       lbTitle.textContent = label || '图片预览';
+      activeMedia = null;
+
+      lb.classList.add('is-open');
+      document.documentElement.style.overflow = 'hidden';
 
       if (node.tagName && node.tagName.toLowerCase() === 'svg') {
         var clone = node.cloneNode(true);
         clone.removeAttribute('style');
+        clone.removeAttribute('width');
+        clone.removeAttribute('height');
         clone.style.cursor = 'inherit';
+
+        var vb = (clone.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        var natW = (vb.length === 4 && vb[2] > 0) ? vb[2] : (node.getBoundingClientRect().width || 860);
+        var natH = (vb.length === 4 && vb[3] > 0) ? vb[3] : (node.getBoundingClientRect().height || 460);
+        if (vb.length !== 4 || !(vb[2] > 0)) {
+          clone.setAttribute('viewBox', '0 0 ' + natW + ' ' + natH);
+        }
+        aspectRatio = natH / natW;
+        baseWidth = computeFitWidth(natW, natH);
+        activeMedia = clone;
         lbCanvas.appendChild(clone);
+        scale = 1;
+        applySize(1, false);
       } else if (node.tagName && node.tagName.toLowerCase() === 'img') {
         var img = document.createElement('img');
         img.src = node.currentSrc || node.src;
         img.alt = node.alt || '';
         img.draggable = false;
+        var imgW = node.naturalWidth || node.getBoundingClientRect().width || 800;
+        var imgH = node.naturalHeight || node.getBoundingClientRect().height || 500;
+        aspectRatio = imgH / imgW;
+        baseWidth = computeFitWidth(imgW, imgH);
+        activeMedia = img;
         lbCanvas.appendChild(img);
+        scale = 1;
+        applySize(1, false);
       } else {
+        closeLightbox();
         return;
       }
 
-      resetView();
-      lb.classList.add('is-open');
-      document.documentElement.style.overflow = 'hidden';
       lbClose.focus();
     }
 
@@ -225,23 +273,24 @@
       lb.classList.remove('is-open');
       document.documentElement.style.overflow = '';
       lbCanvas.innerHTML = '';
+      activeMedia = null;
       if (lastTrigger && typeof lastTrigger.focus === 'function') {
         lastTrigger.focus();
       }
     }
 
     lb.querySelector('#lb-in').addEventListener('click', function () {
-      scale = clampScale(scale + 0.25);
-      renderTransform();
+      applySize(scale + 0.35, true);
     });
 
     lb.querySelector('#lb-out').addEventListener('click', function () {
-      scale = clampScale(scale - 0.25);
-      if (scale <= 1) { tx = 0; ty = 0; }
-      renderTransform();
+      applySize(scale - 0.35, true);
     });
 
-    lbReset.addEventListener('click', resetView);
+    lbReset.addEventListener('click', function () {
+      applySize(1, false);
+    });
+
     lbClose.addEventListener('click', closeLightbox);
 
     lbStage.addEventListener('click', function (e) {
@@ -252,87 +301,79 @@
 
     lbStage.addEventListener('dblclick', function (e) {
       if (e.target === lbStage) return;
-      if (scale > 1.1) {
-        resetView();
-      } else {
-        scale = 1.8;
-        renderTransform();
-      }
+      applySize(scale > 1.15 ? 1 : 2, true);
     });
 
     lbStage.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      var delta = e.deltaY < 0 ? 0.15 : -0.15;
-      scale = clampScale(scale + delta);
-      if (scale <= 1) { tx = 0; ty = 0; }
-      renderTransform();
+      var delta = e.deltaY < 0 ? 0.2 : -0.2;
+      applySize(scale + delta, true);
     }, { passive: false });
 
-    lbStage.addEventListener('pointerdown', function (e) {
-      if (e.target === lbStage) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      lbStage.setPointerCapture(e.pointerId);
+    // Desktop mouse drag-to-scroll
+    lbStage.addEventListener('mousedown', function (e) {
+      if (e.button !== 0 || e.target === lbStage) return;
+      mouseDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragScrollLeft = lbStage.scrollLeft;
+      dragScrollTop = lbStage.scrollTop;
+      lbStage.classList.add('is-dragging');
+    });
 
-      if (activePointers.size === 2) {
-        dragging = false;
-        var pts = Array.from(activePointers.values());
-        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    window.addEventListener('mousemove', function (e) {
+      if (!mouseDragging) return;
+      lbStage.scrollLeft = dragScrollLeft - (e.clientX - dragStartX);
+      lbStage.scrollTop = dragScrollTop - (e.clientY - dragStartY);
+    });
+
+    window.addEventListener('mouseup', function () {
+      if (!mouseDragging) return;
+      mouseDragging = false;
+      lbStage.classList.remove('is-dragging');
+    });
+
+    // Touch two-finger pinch zoom (one-finger scrolls natively with iOS momentum!)
+    lbStage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        var t0 = e.touches[0];
+        var t1 = e.touches[1];
+        pinchStartDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY) || 1;
         pinchStartScale = scale;
-      } else if (activePointers.size === 1) {
-        dragging = true;
-        startX = e.clientX - tx;
-        startY = e.clientY - ty;
-        lbStage.classList.add('is-dragging');
       }
-    });
+    }, { passive: true });
 
-    lbStage.addEventListener('pointermove', function (e) {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-      if (activePointers.size === 2) {
-        var pts = Array.from(activePointers.values());
-        var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        scale = clampScale(pinchStartScale * (dist / pinchStartDist));
-        renderTransform();
-      } else if (dragging) {
-        tx = e.clientX - startX;
-        ty = e.clientY - startY;
-        renderTransform();
+    lbStage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        var t0 = e.touches[0];
+        var t1 = e.touches[1];
+        var dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+        applySize(pinchStartScale * (dist / pinchStartDist), true);
       }
-    });
+    }, { passive: false });
 
-    function endPointer(e) {
-      activePointers.delete(e.pointerId);
-      if (activePointers.size < 2) {
+    lbStage.addEventListener('touchend', function (e) {
+      if (e.touches.length < 2) {
         pinchStartDist = 0;
       }
-      if (activePointers.size === 0) {
-        dragging = false;
-        lbStage.classList.remove('is-dragging');
-      }
-    }
-
-    lbStage.addEventListener('pointerup', endPointer);
-    lbStage.addEventListener('pointercancel', endPointer);
+    });
 
     document.addEventListener('keydown', function (e) {
       if (!lb.classList.contains('is-open')) return;
       if (e.key === 'Escape') {
         closeLightbox();
       } else if (e.key === '+' || e.key === '=') {
-        scale = clampScale(scale + 0.25);
-        renderTransform();
+        applySize(scale + 0.35, true);
       } else if (e.key === '-') {
-        scale = clampScale(scale - 0.25);
-        if (scale <= 1) { tx = 0; ty = 0; }
-        renderTransform();
+        applySize(scale - 0.35, true);
       } else if (e.key === '0') {
-        resetView();
+        applySize(1, false);
       }
     });
 
-    // Bind SVG diagrams inside <figure class="diagram">
+    // Bind SVG diagrams inside <figure class="diagram"> (click SVG directly, no extra button)
     postContent.querySelectorAll('figure.diagram').forEach(function (fig) {
       var svg = fig.querySelector('svg');
       if (!svg) return;
@@ -348,27 +389,6 @@
           openLightbox(svg, label, svg);
         }
       });
-
-      var zoomBtn = document.createElement('button');
-      zoomBtn.type = 'button';
-      zoomBtn.className = 'diagram-zoom-btn';
-      zoomBtn.textContent = '放大查看';
-      zoomBtn.setAttribute('aria-label', '放大查看：' + label);
-      zoomBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        openLightbox(svg, label, zoomBtn);
-      });
-
-      var caption = fig.querySelector('figcaption');
-      var footer = document.createElement('div');
-      footer.className = 'diagram-footer';
-      if (caption) {
-        fig.insertBefore(footer, caption);
-        footer.appendChild(caption);
-      } else {
-        fig.appendChild(footer);
-      }
-      footer.appendChild(zoomBtn);
     });
 
     // Bind regular images
