@@ -1,0 +1,37 @@
+<figure class="diagram">
+<svg viewBox="0 0 860 364" role="img" aria-label="通用 Worker 池的生命周期读写锁与优雅关闭协同图">
+<rect class="box" x="16" y="14" width="828" height="106" rx="10"/>
+<text class="b" x="32" y="38" fill="var(--g)">并发提交路径：Submit(ctx, task)</text>
+<text class="s" x="32" y="58">允许多个上游同时提交，彼此不阻塞</text>
+<rect x="32" y="70" width="150" height="34" rx="7" fill="var(--g-bg)" stroke="var(--g)"/>
+<text class="t mid" x="107" y="87" text-anchor="middle" dominant-baseline="central">mu.RLock() 读锁</text>
+<path class="ar" d="M182,87 L218,87"/>
+<rect x="222" y="70" width="174" height="34" rx="7" fill="var(--g-bg)"/>
+<text class="t mid" x="309" y="87" text-anchor="middle" dominant-baseline="central">检查 p.closed == false</text>
+<path class="ar" d="M396,87 L432,87"/>
+<rect x="436" y="70" width="390" height="34" rx="7" fill="var(--g-bg)"/>
+<text class="t mid" x="631" y="87" text-anchor="middle" dominant-baseline="central">select { case p.jobs &lt;- task / case &lt;-ctx.Done() }</text>
+<rect x="16" y="138" width="828" height="58" rx="10" fill="var(--sy-bg)" stroke="var(--sy)"/>
+<text class="b mid" x="430" y="158" fill="var(--sy)" text-anchor="middle" dominant-baseline="central">sync.RWMutex 保护的是「池子开关状态」，不是 channel 本身</text>
+<text class="s mid" x="430" y="180" text-anchor="middle" dominant-baseline="central">一旦 Shutdown 调用 Lock()，readerCount 立即变负，后续新 Submit 全部被拦在 RLock() 门外，不会饿死写锁</text>
+<rect class="box" x="16" y="214" width="828" height="134" rx="10"/>
+<text class="b" x="32" y="238" fill="var(--ctx)">优雅关闭路径：Shutdown(ctx)</text>
+<text class="s" x="32" y="258">排他关闸门 → 关闭任务队列 → 用 done 信号桥接 wg.Wait() 接入 select</text>
+<rect x="32" y="274" width="150" height="54" rx="7" fill="var(--ctx-bg)" stroke="var(--ctx)"/>
+<text class="t mid" x="107" y="292" text-anchor="middle" dominant-baseline="central">mu.Lock() 写锁</text>
+<text class="s mid" x="107" y="312" text-anchor="middle" dominant-baseline="central">等在场 Submit 撤出</text>
+<path class="ar" d="M182,301 L214,301"/>
+<rect x="218" y="274" width="170" height="54" rx="7" fill="var(--ctx-bg)"/>
+<text class="t mid" x="303" y="292" text-anchor="middle" dominant-baseline="central">p.closed = true</text>
+<text class="s mid" x="303" y="312" text-anchor="middle" dominant-baseline="central">close(p.jobs) 后解锁</text>
+<path class="ar" d="M388,301 L420,301"/>
+<rect x="424" y="274" width="172" height="54" rx="7" fill="var(--os-bg)"/>
+<text class="t mid" x="510" y="292" text-anchor="middle" dominant-baseline="central">go wg.Wait()</text>
+<text class="s mid" x="510" y="312" text-anchor="middle" dominant-baseline="central">完成后 close(done)</text>
+<path class="ar" d="M596,301 L628,301"/>
+<rect x="632" y="274" width="194" height="54" rx="7" fill="var(--ctx-bg)"/>
+<text class="t mid" x="729" y="292" text-anchor="middle" dominant-baseline="central">select 多路等待</text>
+<text class="s mid" x="729" y="312" text-anchor="middle" dominant-baseline="central">&lt;-done 或 &lt;-ctx.Done()</text>
+</svg>
+<figcaption>读锁放行并发提交，写锁排他关闭队列；通过临时 goroutine 将 wg.Wait() 转成 done channel，让优雅停机支持超时退出。</figcaption>
+</figure>
