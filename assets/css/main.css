@@ -47,9 +47,9 @@
   --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Layout */
-  --measure: 740px;
-  --shell-max: 860px;
-  --shell-wide: 1020px;
+  --measure: 880px;
+  --shell-max: 920px;
+  --shell-wide: 1168px;
 }
 
 [data-theme="dark"] {
@@ -161,7 +161,9 @@ a {
   padding-inline: 24px;
 }
 
-.post-shell.has-toc {
+.post-shell.has-toc,
+body.page-has-toc .site-header .shell,
+body.page-has-toc .site-footer .shell {
   max-width: var(--shell-wide);
 }
 
@@ -502,8 +504,8 @@ a {
 
 .post-shell.has-toc {
   display: grid;
-  grid-template-columns: minmax(0, var(--measure)) 212px;
-  gap: 56px;
+  grid-template-columns: minmax(0, var(--measure)) 196px;
+  gap: 40px;
   align-items: start;
 }
 
@@ -1233,9 +1235,14 @@ a {
 
 /* Responsive */
 @media (max-width: 1040px) {
+  .post-shell.has-toc,
+  body.page-has-toc .site-header .shell,
+  body.page-has-toc .site-footer .shell {
+    max-width: var(--shell-max);
+  }
+
   .post-shell.has-toc {
     display: block;
-    max-width: var(--shell-max);
   }
 
   .toc-aside {
@@ -1319,6 +1326,10 @@ a {
   .prose pre {
     padding: 14px;
     font-size: 0.8rem;
+  }
+
+  .prose figure.diagram {
+    padding: 12px 10px 8px;
   }
 }
 
