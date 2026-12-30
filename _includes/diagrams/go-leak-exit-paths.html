@@ -1,0 +1,40 @@
+<figure class="diagram">
+<svg viewBox="0 0 860 368" role="img" aria-label="流水线双重退出路径与超时调用防泄漏对比示意图">
+<rect class="box" x="16" y="12" width="828" height="164" rx="10"/>
+<text class="b" x="32" y="36">流水线（Pipeline）：中间阶段的两条安全退出路径</text>
+<rect x="32" y="52" width="184" height="36" rx="8" fill="var(--os-bg)" stroke="var(--line)"/>
+<text class="t mid" x="124" y="70" text-anchor="middle" dominant-baseline="central">阶段 1：produceLogs</text>
+<path class="ar" d="M216,70 L282,70"/>
+<text class="s mid" x="249" y="58" text-anchor="middle" dominant-baseline="central">in</text>
+<rect x="286" y="52" width="212" height="36" rx="8" fill="var(--g-bg)" stroke="var(--g)"/>
+<text class="t mid" x="392" y="70" text-anchor="middle" dominant-baseline="central">阶段 2：filterErrors</text>
+<path class="ar" d="M498,70 L564,70"/>
+<text class="s mid" x="531" y="58" text-anchor="middle" dominant-baseline="central">alerts</text>
+<rect x="568" y="52" width="258" height="36" rx="8" fill="var(--ctx-bg)" stroke="var(--ctx)"/>
+<text class="t mid" x="697" y="70" text-anchor="middle" dominant-baseline="central">main：取满 2 条后 cancel() + break</text>
+<rect x="32" y="102" width="388" height="58" rx="8" fill="var(--g-bg)"/>
+<text class="t mid" x="226" y="122" fill="var(--g)" text-anchor="middle" dominant-baseline="central">路径 A：取消时正停在 for line := range in</text>
+<text class="s mid" x="226" y="144" text-anchor="middle" dominant-baseline="central">上游响应 cancel 并 defer close(out) → 阶段 2 读到关闭自然退出</text>
+<rect x="438" y="102" width="388" height="58" rx="8" fill="var(--ctx-bg)"/>
+<text class="t mid" x="632" y="122" fill="var(--ctx)" text-anchor="middle" dominant-baseline="central">路径 B：取消时正卡在 select { case out &lt;- ... }</text>
+<text class="s mid" x="632" y="144" text-anchor="middle" dominant-baseline="central">下游已停读 → 阶段 2 命中 case &lt;-ctx.Done() 立即撤退</text>
+<rect class="box" x="16" y="192" width="828" height="162" rx="10"/>
+<text class="b" x="32" y="216">超时调用（Timeout）：子 goroutine 写回 resCh 的三种结果对比</text>
+<rect x="32" y="232" width="254" height="106" rx="8" fill="var(--ctx-bg)" stroke="var(--ctx)"/>
+<text class="b mid" x="159" y="256" fill="var(--ctx)" text-anchor="middle" dominant-baseline="central">错误：接收方 defer close(resCh)</text>
+<text class="s mid" x="159" y="284" text-anchor="middle" dominant-baseline="central">超时后 resCh 被接收方关闭，</text>
+<text class="s mid" x="159" y="304" text-anchor="middle" dominant-baseline="central">慢查询睡醒执行 resCh &lt;- "PASS"</text>
+<text class="s mid" x="159" y="324" fill="var(--ctx)" text-anchor="middle" dominant-baseline="central">直接 panic: send on closed channel</text>
+<rect x="303" y="232" width="254" height="106" rx="8" fill="var(--ch-bg)" stroke="var(--ch)"/>
+<text class="b mid" x="430" y="256" fill="var(--ch)" text-anchor="middle" dominant-baseline="central">错误：无缓冲且无取消分支</text>
+<text class="s mid" x="430" y="284" text-anchor="middle" dominant-baseline="central">超时返回后不再有人读 resCh，</text>
+<text class="s mid" x="430" y="304" text-anchor="middle" dominant-baseline="central">慢查询发送时找不到接收方</text>
+<text class="s mid" x="430" y="324" fill="var(--ch)" text-anchor="middle" dominant-baseline="central">永久阻塞，导致 goroutine 泄漏</text>
+<rect x="574" y="232" width="252" height="106" rx="8" fill="var(--g-bg)" stroke="var(--g)"/>
+<text class="b mid" x="700" y="256" fill="var(--g)" text-anchor="middle" dominant-baseline="central">正确：1 格缓冲（或 select + ctx）</text>
+<text class="s mid" x="700" y="284" text-anchor="middle" dominant-baseline="central">慢查询把结果放进缓冲格后立刻退出，</text>
+<text class="s mid" x="700" y="304" text-anchor="middle" dominant-baseline="central">无需 close，无人引用后</text>
+<text class="s mid" x="700" y="324" fill="var(--g)" text-anchor="middle" dominant-baseline="central">由 GC 自动回收，零泄漏零 panic</text>
+</svg>
+<figcaption>上游关管道与 select 监听 ctx.Done() 构成流水线双重退出保障；超时场景切忌在接收方关闭 channel，应靠 1 格缓冲或 ctx 取消安全收尾。</figcaption>
+</figure>

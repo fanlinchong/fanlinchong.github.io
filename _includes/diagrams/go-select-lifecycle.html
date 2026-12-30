@@ -1,0 +1,36 @@
+<figure class="diagram">
+<svg viewBox="0 0 860 320" role="img" aria-label="Go select 三步执行模型示意图">
+<rect class="box" x="16" y="16" width="252" height="224" rx="10"/>
+<text class="b mid" x="142" y="42" fill="var(--ch)" text-anchor="middle" dominant-baseline="central">1. 准备求值（不读写）</text>
+<text class="s mid" x="142" y="72" text-anchor="middle" dominant-baseline="central">依次算出各 case 涉及的</text>
+<text class="s mid" x="142" y="92" text-anchor="middle" dominant-baseline="central">channel 对象和待发送的值</text>
+<rect x="34" y="114" width="216" height="44" rx="7" fill="var(--os-bg)"/>
+<text class="s mid" x="142" y="128" text-anchor="middle" dominant-baseline="central">例如：先算出 ctx.Done() 的通道</text>
+<text class="s mid" x="142" y="146" text-anchor="middle" dominant-baseline="central">以及变量 line 的值</text>
+<rect x="34" y="176" width="216" height="42" rx="7" fill="var(--ch-bg)"/>
+<text class="s mid" x="142" y="197" fill="var(--ch)" text-anchor="middle" dominant-baseline="central">此时 0 字节发送，0 字节读取</text>
+<path class="ar" d="M268,128 L300,128"/>
+<rect class="box" x="304" y="16" width="252" height="224" rx="10"/>
+<text class="b mid" x="430" y="42" fill="var(--sy)" text-anchor="middle" dominant-baseline="central">2. 同时挂监听（等就绪）</text>
+<text class="s mid" x="430" y="72" text-anchor="middle" dominant-baseline="central">调度器同时检查各路状态，</text>
+<text class="s mid" x="430" y="92" text-anchor="middle" dominant-baseline="central">把当前 G 挂进多个等待队列</text>
+<rect x="322" y="114" width="216" height="44" rx="7" fill="var(--os-bg)"/>
+<text class="s mid" x="430" y="128" text-anchor="middle" dominant-baseline="central">out 发送队列（等可写）</text>
+<text class="s mid" x="430" y="146" text-anchor="middle" dominant-baseline="central">ctx.Done() 接收队列（等可读）</text>
+<rect x="322" y="176" width="216" height="42" rx="7" fill="var(--sy-bg)"/>
+<text class="s mid" x="430" y="197" fill="var(--sy)" text-anchor="middle" dominant-baseline="central">全未就绪休眠 · 多路就绪随机选一</text>
+<path class="ar" d="M556,128 L588,128"/>
+<rect class="box" x="592" y="16" width="252" height="224" rx="10"/>
+<text class="b mid" x="718" y="42" fill="var(--g)" text-anchor="middle" dominant-baseline="central">3. 胜出执行，落选撤回</text>
+<text class="s mid" x="718" y="72" text-anchor="middle" dominant-baseline="central">假设 ctx.Done() 先关闭就绪，</text>
+<text class="s mid" x="718" y="92" text-anchor="middle" dominant-baseline="central">立刻唤醒当前 G 并取消其余挂钩</text>
+<rect x="610" y="114" width="216" height="44" rx="7" fill="var(--os-bg)"/>
+<text class="s mid" x="718" y="128" text-anchor="middle" dominant-baseline="central">从 out 发送等待队列中摘除</text>
+<text class="s mid" x="718" y="146" text-anchor="middle" dominant-baseline="central">line 压根不会被写进 out</text>
+<rect x="610" y="176" width="216" height="42" rx="7" fill="var(--g-bg)"/>
+<text class="s mid" x="718" y="197" fill="var(--g)" text-anchor="middle" dominant-baseline="central">只完成胜出分支的读或写</text>
+<rect x="16" y="258" width="828" height="44" rx="9" fill="var(--os-bg)"/>
+<text class="t mid" x="430" y="280" text-anchor="middle" dominant-baseline="central">本质：case out &lt;- line 不是方法调用，而是「监听 out 可写事件 + 胜出后原子完成写入」的二合一语法</text>
+</svg>
+<figcaption>select 在运行时会被翻译为 runtime.selectgo：先求值通道与待发数据，再统一监听各路事件，最终有且仅有一个胜出分支发生实际读写。</figcaption>
+</figure>
